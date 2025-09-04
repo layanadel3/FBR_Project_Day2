@@ -11,41 +11,186 @@
     />
     <link rel="stylesheet" href="Assets/CSS/Auth.css" />
     <link rel="stylesheet" href="Assets/CSS/Base.css" />
+
+    <!-- 2-column layout for the form + right visual -->
+    <style>
+      .auth-layout {
+        display: grid;
+        grid-template-columns: minmax(420px, 520px) 1fr;
+        gap: clamp(18px, 3vw, 36px);
+        align-items: center;
+      }
+      @media (max-width: 960px) {
+        .auth-layout {
+          grid-template-columns: 1fr;
+        }
+        .side {
+          order: 2;
+        }
+      }
+      .art {
+        position: relative;
+        height: 100%;
+        min-height: 420px;
+        display: grid;
+        place-items: center;
+      }
+      .stack {
+        position: relative;
+        width: min(520px, 92%);
+        height: 460px;
+      }
+      .illus-card {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        width: clamp(280px, 60%, 420px);
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: 0 24px 60px rgba(2, 8, 23, 0.16);
+        padding: 18px 20px;
+      }
+      .illus-card:nth-child(1) {
+        top: 150px;
+        rotate: -3deg;
+        opacity: 0.96;
+        z-index: 1;
+        left: 49%;
+      }
+      .illus-card:nth-child(2) {
+        top: 100px;
+        rotate: 3deg;
+        opacity: 0.98;
+        z-index: 2;
+        left: 50%;
+      }
+      .illus-card:nth-child(3) {
+        top: 20px;
+        rotate: -2deg;
+        z-index: 3;
+        left: 51%;
+      }
+      .illus-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+      .illus-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-weight: 700;
+        background: linear-gradient(
+          135deg,
+          color-mix(in oklab, var(--slate-900), white 30%),
+          color-mix(in oklab, var(--slate-900), white 10%)
+        );
+        box-shadow: 0 8px 18px rgba(2, 8, 23, 0.2);
+        flex: 0 0 36px;
+      }
+      .illus-meta {
+        line-height: 1.2;
+      }
+      .illus-text {
+        color: var(--muted);
+      }
+    </style>
   </head>
+
+  <!-- FIX: body carries .page so the card centers -->
   <body class="page">
-    <main class="card-auth">
-      <h1>Create Account</h1>
-      <form id="signupForm" novalidate>
-        <div class="form-row">
-          <label for="first">First Name</label>
-          <input id="first" name="first" type="text" required />
-        </div>
-        <div class="form-row">
-          <label for="last">Last Name</label>
-          <input id="last" name="last" type="text" required />
-        </div>
-        <div class="form-row">
-          <label for="email">Email</label>
-          <input id="email" name="email" type="email" required />
-        </div>
-        <div class="form-row">
-          <label for="password">Password</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            minlength="6"
-            required
-          />
-        </div>
-        <div class="form-actions">
-          <button class="btn" type="submit">Sign Up</button>
-          <span class="helper"
-            >Already have an account? <a href="signin.html">Sign in</a></span
-          >
-        </div>
-      </form>
+    <main class="card-page">
+      <div class="auth-layout">
+        <!-- LEFT: form -->
+        <section class="form-card">
+          <h1>Create Account</h1>
+          <form id="signupForm" novalidate>
+            <div class="form-row">
+              <label for="first">First Name</label>
+              <input id="first" name="first" type="text" required />
+            </div>
+            <div class="form-row">
+              <label for="last">Last Name</label>
+              <input id="last" name="last" type="text" required />
+            </div>
+            <div class="form-row">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" required />
+            </div>
+            <div class="form-row">
+              <label for="password">Password</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                minlength="6"
+                required
+              />
+            </div>
+            <div class="form-actions">
+              <button class="btn" type="submit">Sign Up</button>
+              <span class="helper"
+                >Already have an account?
+                <a href="signin.html">Sign in</a></span
+              >
+            </div>
+          </form>
+        </section>
+
+        <!-- RIGHT: decorative stacked notes (fake) -->
+        <aside class="side" aria-hidden="true">
+          <div class="art">
+            <div class="stack">
+              <div class="illus-card">
+                <div class="illus-head">
+                  <div class="illus-avatar">AB</div>
+                  <div class="illus-meta">
+                    <strong>Alice Brown</strong><br />
+                    <small class="helper">Today, 10:58 AM</small>
+                  </div>
+                </div>
+                <div class="illus-text">
+                  Explored testimonial-style cards for notes. Looks clean and
+                  scannable ✨
+                </div>
+              </div>
+
+              <div class="illus-card">
+                <div class="illus-head">
+                  <div class="illus-avatar">AB</div>
+                  <div class="illus-meta">
+                    <strong>Alice Brown</strong><br />
+                    <small class="helper">Today, 09:12 AM</small>
+                  </div>
+                </div>
+                <div class="illus-text">
+                  Short note to show different height.
+                </div>
+              </div>
+
+              <div class="illus-card">
+                <div class="illus-head">
+                  <div class="illus-avatar">AB</div>
+                  <div class="illus-meta">
+                    <strong>Alice Brown</strong><br />
+                    <small class="helper">Yesterday, 05:22 PM</small>
+                  </div>
+                </div>
+                <div class="illus-text">
+                  Kicked off the user research sprint. Captured 12 insights.
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
     </main>
+
     <script src="Assets/JS/App.js"></script>
   </body>
 </html>

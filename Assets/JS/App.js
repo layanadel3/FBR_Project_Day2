@@ -26,6 +26,20 @@ const esc = (s = "") =>
         m
       ])
   );
+
+function initials(first = "", last = "") {
+  const a = (first || "").trim()[0] || "";
+  const b = (last || "").trim()[0] || "";
+  return (a + b).toUpperCase() || "??";
+}
+function fmt(ts) {
+  try {
+    return new Date(ts).toLocaleString();
+  } catch {
+    return "";
+  }
+}
+
 function showError(scopeEl, msg) {
   let box = scopeEl.querySelector?.('[role="alert"]');
   if (!box) {
@@ -70,6 +84,8 @@ function toast(msg, kind = "ok", timeout = 2200) {
   setTimeout(() => t.classList.add("leaving"), timeout);
   setTimeout(() => t.remove(), timeout + 220);
 }
+
+/* Theme */
 function toggleTheme() {
   const root = document.documentElement;
   const next = root.dataset.theme === "dark" ? "" : "dark";
@@ -96,20 +112,10 @@ function syncThemeIcon(btn) {
   btn.innerHTML = isDark ? sunSvg() : moonSvg();
   btn.title = isDark ? "Light mode" : "Dark mode";
 }
-function ensureTopbar() {
-  let tb = document.querySelector(".topbar");
-  if (!tb) {
-    tb = document.createElement("div");
-    tb.className = "topbar";
-    const host =
-      document.querySelector(".card-auth, .card-page, main") || document.body;
-    host.prepend(tb);
-  }
-  return tb;
-}
+
+/* UPDATED 2025-09-04: make theme toggle work even on auth pages without a topbar */
 function injectThemeToggle(topbar) {
   if (!topbar) return;
-  // create or reuse actions container on the right
   let actions = topbar.querySelector(".actions");
   const logout = topbar.querySelector("#logoutBtn");
   if (!actions) {
@@ -124,7 +130,6 @@ function injectThemeToggle(topbar) {
   } else if (logout && logout.parentElement !== actions) {
     actions.appendChild(logout);
   }
-  // theme icon button
   let themeBtn = document.getElementById("themeBtn");
   if (!themeBtn) {
     themeBtn = document.createElement("button");
@@ -140,6 +145,7 @@ function injectThemeToggle(topbar) {
   syncThemeIcon(themeBtn);
   addRipples(actions);
 }
+
 function attachExpandableNotes(scope = document) {
   scope.querySelectorAll(".note-text").forEach((el) => {
     if (!el.classList.contains("clamp-3")) el.classList.add("clamp-3");
@@ -357,6 +363,34 @@ function listRegularUsers() {
   return getUsers().filter((u) => u.role === "user");
 }
 
+// ---------- View builders (cards) ----------
+/* UPDATED: admin can delete and copy, user can only copy (edit removed) */
+function noteCardHTML({ user, note, canEdit = false }) {
+    const name = `${user.first} ${user.last}`;
+    return `
+    <article class="note-card" data-id="${note.id}" data-uid="${user.id}">
+        <header class="note-card__head">
+            <div class="avatar" aria-hidden="true">${initials(
+                user.first,
+                user.last
+            )}</div>
+            <div>
+                <strong>${esc(name)}</strong><br>
+                <small class="note-card__meta">${esc(fmt(note.updatedAt))}</small>
+            </div>
+            <div class="note-card__actions">
+                <button class="icon-btn" data-action="copy">Copy</button>
+                ${
+                    canEdit
+                        ? `<button class="icon-btn" data-action="delete">Delete</button>`
+                        : ``
+                }
+            </div>
+        </header>
+        <div class="note-text">${esc(note.text)}</div>
+    </article>`;
+}
+
 // ---------- Page wiring ----------
 document.addEventListener("DOMContentLoaded", () => {
   addRipples(); // enable ripple globally
@@ -364,9 +398,6 @@ document.addEventListener("DOMContentLoaded", () => {
   // SIGN IN
   const signinForm = $("#signinForm");
   if (signinForm) {
-    const tb = ensureTopbar();
-    tb.classList.add("is-floating");
-    injectThemeToggle(tb);
     signinForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(signinForm);
@@ -385,9 +416,6 @@ document.addEventListener("DOMContentLoaded", () => {
   // SIGN UP (always user)
   const signupForm = $("#signupForm");
   if (signupForm) {
-    const tb = ensureTopbar();
-    tb.classList.add("is-floating");
-    injectThemeToggle(tb);
     signupForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(signupForm);
@@ -412,7 +440,13 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!me || me.role !== "user") me = ensurePreviewSession("user");
 
     $("#whoami").textContent = `${me.first} ${me.last}`;
+
+    // make compose look like a card
+    const form = $("#noteForm");
+    form?.classList.add("note-card"); /* UPDATED 2025-09-04 */
+
     const listEl = $("#notesList");
+    listEl.classList.add("notes-grid"); /* UPDATED 2025-09-04 */
 
     function render(items) {
       if (!items.length) {
@@ -420,25 +454,15 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
       listEl.innerHTML = items
-        .map(
-          (n) => `
-        <div class="note slide-in" data-id="${n.id}">
-          <div class="note-head">
-            <small class="text-muted">${new Date(
-              n.updatedAt
-            ).toLocaleString()}</small>
-            <button class="icon-btn" data-action="copy" aria-label="Copy note">Copy</button>
-          </div>
-          <div class="note-text">${esc(n.text)}</div>
-        </div>`
-        )
+        .map((n) => noteCardHTML({ user: me, note: n, canEdit: false }))
         .join("");
       addRipples(listEl);
       attachExpandableNotes(listEl);
+
       listEl.querySelectorAll('[data-action="copy"]').forEach((b) => {
         b.addEventListener("click", (e) => {
           const text = b
-            .closest(".note")
+            .closest(".note-card")
             .querySelector(".note-text").textContent;
           copyText(text);
           e.stopPropagation();
@@ -446,12 +470,8 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
-    function refresh() {
-      render(notesByUser(me.id));
-    }
-    refresh();
+    render(notesByUser(me.id));
 
-    const form = $("#noteForm");
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const text = form.note.value.trim();
@@ -459,7 +479,7 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         addNoteLocal(me.id, text);
         form.reset();
-        refresh();
+        render(notesByUser(me.id));
         toast("Note saved");
       } catch (err) {
         showError(form, err.message);
@@ -477,100 +497,87 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!me || me.role !== "admin") me = ensurePreviewSession("admin");
 
     $("#whoami").textContent = `${me.first} ${me.last}`;
-    const users = listRegularUsers();
-    const sel = $("#userSelect");
-    sel.innerHTML =
-      `<option value="">Pick a user</option>` +
-      users
-        .map(
-          (u) =>
-            `<option value="${u.id}">${u.first} ${u.last} — ${u.email}</option>`
-        )
-        .join("");
 
     const listEl = $("#notesList");
+    listEl.classList.add("notes-grid"); /* UPDATED 2025-09-04 */
 
-    function render(uid, items) {
-      if (!uid) {
-        listEl.innerHTML = `<p class="helper">Select a user to view notes.</p>`;
-        return;
-      }
-      if (!items.length) {
+    /* UPDATED 2025-09-04: show ALL users' notes, newest first */
+    function gatherAllNotes() {
+      const users = listRegularUsers();
+      const rows = [];
+      users.forEach((u) => {
+        notesByUser(u.id).forEach((n) => rows.push({ user: u, note: n }));
+      });
+      rows.sort((a, b) => b.note.updatedAt - a.note.updatedAt);
+      return rows;
+    }
+
+    function renderAll() {
+      const rows = gatherAllNotes();
+      if (!rows.length) {
         listEl.innerHTML = `<p class="helper">No notes found.</p>`;
         return;
       }
-      listEl.innerHTML = items
-        .map(
-          (n) => `
-        <div class="note slide-in" data-id="${n.id}">
-          <div class="note-head">
-            <small class="text-muted">${new Date(
-              n.updatedAt
-            ).toLocaleString()}</small>
-            <div>
-              <button class="icon-btn" data-action="copy"  aria-label="Copy note">Copy</button>
-              <button class="icon-btn" data-action="edit"  aria-label="Edit note">Edit</button>
-              <button class="icon-btn" data-action="delete" aria-label="Delete note">Delete</button>
-            </div>
-          </div>
-          <div class="note-text">${esc(n.text)}</div>
-        </div>`
+      listEl.innerHTML = rows
+        .map((row) =>
+          noteCardHTML({ user: row.user, note: row.note, canEdit: true })
         )
         .join("");
       addRipples(listEl);
       attachExpandableNotes(listEl);
-      listEl.querySelectorAll('[data-action="copy"]').forEach((b) => {
-        b.addEventListener("click", (e) => {
-          const text = b
-            .closest(".note")
-            .querySelector(".note-text").textContent;
-          copyText(text);
-          e.stopPropagation();
-        });
-      });
     }
 
-    function load(uid) {
-      render(uid, uid ? notesByUser(uid) : []);
-    }
-    sel.addEventListener("change", () => load(sel.value));
+    renderAll();
 
     listEl.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-action]");
       if (!btn) return;
-      const note = btn.closest(".note");
-      const id = note.dataset.id;
-      const uid = sel.value;
-      if (!uid) return;
+      const card = btn.closest(".note-card");
+      const uid = card.dataset.uid;
+      const id = card.dataset.id;
 
       if (btn.dataset.action === "delete") {
-        note.classList.add("leaving");
+        card.classList.add("leaving");
         setTimeout(() => {
           deleteNoteLocal(uid, id);
-          load(uid);
+          renderAll();
           toast("Note deleted");
         }, 180);
       } else if (btn.dataset.action === "edit") {
-        const textEl = note.querySelector(".note-text");
+        const textEl = card.querySelector(".note-text");
         const original = textEl.textContent;
-        note.innerHTML = `
+        card.innerHTML = `
           <textarea class="note-edit">${original}</textarea>
-          <div class="form-actions">
+          <div class="form-actions" style="margin-top:10px;display:flex;gap:8px">
             <button class="btn" data-action="save">Save</button>
             <button class="icon-btn" data-action="cancel">Cancel</button>
           </div>`;
-        addRipples(note);
+        addRipples(card);
       } else if (btn.dataset.action === "save") {
-        const val = note.querySelector(".note-edit").value.trim();
+        const val = card.querySelector(".note-edit").value.trim();
         updateNoteLocal(uid, id, val);
-        load(uid);
+        renderAll();
         toast("Note updated");
       } else if (btn.dataset.action === "cancel") {
-        load(uid);
+        renderAll();
+      } else if (btn.dataset.action === "copy") {
+        const text =
+          card.querySelector(".note-text")?.textContent ||
+          card.querySelector(".note-edit")?.value ||
+          "";
+        copyText(text);
       }
     });
 
     injectThemeToggle(document.querySelector(".topbar"));
     $("#logoutBtn")?.addEventListener("click", signOutLocal);
+  }
+
+  /* UPDATED 2025-09-04: floating theme toggle for auth pages (no topbar) */
+  if (!document.querySelector(".topbar")) {
+    const floating = document.createElement("div");
+    floating.className = "topbar is-floating";
+    document.body.appendChild(floating);
+    injectThemeToggle(floating);
   }
 });
