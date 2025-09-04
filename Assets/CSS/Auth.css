@@ -1,0 +1,54 @@
+/* Page wrapper */
+.page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: start center;
+  padding: clamp(16px, 4vw, 32px);
+}
+
+/* Cards */
+.card-auth, .card-page {
+  width: min(100%, 960px);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: clamp(18px, 3.5vw, 28px);
+  margin-top: clamp(16px, 4vw, 32px);
+}
+.card-auth { width: min(100%, 520px); }
+
+.form-row { display: grid; gap: .45rem; margin-bottom: .9rem; }
+label { font-weight: 700; color: var(--fg); }
+
+.form-actions { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+.helper { color: var(--muted); font-size: .9em; }
+
+/* Notes */
+.note {
+  background: var(--input-bg); /* بدل var(--white) عشان يضبط مع الدارك */
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: .75rem .9rem;
+  transition: transform .06s var(--ease), box-shadow .2s var(--ease), background-color .2s var(--ease), color .2s var(--ease);
+}
+.note:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0,0,0,.08); }
+.note + .note { margin-top: .75rem; }
+.note-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .35rem; }
+
+/* Buttons inherit .btn from base.css */
+.icon-btn {
+  border: 1px solid var(--border);
+  background: var(--white);
+  border-radius: 10px;
+  padding: .35rem .6rem;
+  cursor: pointer;
+  transition: background .15s var(--ease), box-shadow .2s var(--ease);
+  position: relative;
+}
+.icon-btn:hover { background: hsl(212 45% 95%); box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+
+.topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom: .75rem; }
+.topbar .actions { display:flex; gap:.5rem; align-items:center; }
+

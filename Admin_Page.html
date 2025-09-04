@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="Assets/CSS/Auth.css">
+  <link rel="stylesheet" href="Assets/CSS/Base.css">
+</head>
+<body class="page">
+<body class="page">
+  <main class="card-page" id="adminPage">
+    <div class="topbar">
+      <h1>Admin Panel — <span id="whoami"></span></h1>
+      <button class="icon-btn" id="logoutBtn">Sign Out</button>
+    </div>
+
+    <section class="section" aria-labelledby="pick-user">
+      <h2 id="pick-user">Pick a User</h2>
+      <div class="form-row">
+        <label for="userSelect">Users</label>
+        <select id="userSelect" aria-label="Users list"></select>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="user-notes">
+      <h2 id="user-notes">User Notes</h2>
+      <div id="notesList" class="mt-4"></div>
+    </section>
+  </main>
+  <script src="Assets/JS/App.js"></script>
+</body>
+</html>
