@@ -1,4 +1,4 @@
-/* Page wrapper */
+/* ========= Page wrapper ========= */
 .page {
   min-height: 100dvh;
   display: grid;
@@ -6,7 +6,7 @@
   padding: clamp(16px, 4vw, 32px);
 }
 
-/* Cards */
+/* ========= Cards ========= */
 .card-auth,
 .card-page {
   width: min(100%, 960px);
@@ -17,34 +17,19 @@
   padding: clamp(18px, 3.5vw, 28px);
   margin-top: clamp(16px, 4vw, 32px);
 }
-.card-auth {
-  width: min(100%, 520px);
-}
+.card-auth { width: min(100%, 520px); }
 
-.form-row {
-  display: grid;
-  gap: 0.45rem;
-  margin-bottom: 0.9rem;
-}
-label {
-  font-weight: 700;
-  color: var(--fg);
-}
+/* ========= Forms ========= */
+.form-row { display: grid; gap: 0.45rem; margin-bottom: 0.9rem; }
+label { font-weight: 700; color: var(--fg); }
+.form-actions { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+.helper { color: var(--muted); font-size: 0.9em; }
 
-.form-actions {
-  display: flex;
-  gap: 0.75rem;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.helper {
-  color: var(--muted);
-  font-size: 0.9em;
-}
-
-/* Notes */
+/* ========= Legacy Notes (list style)
+   The new testimonial-card presentation lives in base.css.
+   Keep this block only for any places that still use `.note`. */
 .note {
-  background: var(--input-bg); /* بدل var(--white) عشان يضبط مع الدارك */
+  background: var(--input-bg);
   color: var(--fg);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -52,43 +37,23 @@ label {
   transition: transform 0.06s var(--ease), box-shadow 0.2s var(--ease),
     background-color 0.2s var(--ease), color 0.2s var(--ease);
 }
-.note:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
-}
-.note + .note {
-  margin-top: 0.75rem;
-}
-.note-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.35rem;
-}
+.note:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08); }
+.note + .note { margin-top: 0.75rem; }
+.note-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; }
 
-/* Buttons inherit .btn from base.css */
+/* ========= Icon buttons ========= */
 .icon-btn {
   border: 1px solid var(--border);
-  background: var(--white);
+  background: var(--card-bg); /* FIX 2025-09-04: dark-mode safe */
   border-radius: 10px;
   padding: 0.35rem 0.6rem;
   cursor: pointer;
   transition: background 0.15s var(--ease), box-shadow 0.2s var(--ease);
   position: relative;
 }
-.icon-btn:hover {
-  background: hsl(212 45% 95%);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-}
+.icon-btn:hover { background: hsl(212 45% 95%); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }
 
-.topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.75rem;
-}
-.topbar .actions {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-}
+/* ========= Topbar ========= */
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+.topbar .actions { display: flex; gap: 0.5rem; align-items: center; }
+/* Floating variant lives in base.css: .topbar.is-floating */
